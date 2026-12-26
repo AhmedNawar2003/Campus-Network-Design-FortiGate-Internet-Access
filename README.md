@@ -204,12 +204,17 @@ The configurations shared with this project contain a few items that should be v
 - Integrated a FortiGate firewall as the campus Internet gateway.
 - Practiced end-to-end troubleshooting across switching, routing, DHCP, and firewall policy.
 
-## 10. Repository
-
-Add the project repository URL here:
-
-`https://github.com/<your-username>/<your-repository>`
-
 ---
 
 **Note:** This document is based on the topology and configuration excerpts provided. It describes the intended design and calls out configuration gaps that need validation; it does not claim that every feature has been fully verified in a live end-to-end test.
+
+---
+
+## 👨‍💻 Author
+
+**Ahmed Nawar**
+
+Networking | NOC | Network Automation
+
+- **GitHub:** [AhmedNawar2003](https://github.com/AhmedNawar2003)
+- **LinkedIn:** [Ahmed Nawar](https://www.linkedin.com/in/ahmed-nawar-246513243)
