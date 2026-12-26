@@ -11,8 +11,6 @@ The topology contains:
 - Eight PCs distributed across two VLANs.
 - A FortiGate firewall connected to the Core over the `50.0.0.0/24` transit network.
 
-> **Repository:** [Add your GitHub repository URL here]
-
 ## 2. Network Topology
 
 <img src="Campus Network - FortiGate.png"
