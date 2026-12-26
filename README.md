@@ -16,7 +16,7 @@ The topology contains:
 ## 2. Network Topology
 
 <img src="BGP Assingmrnt.png"
-     alt="Multi-AS-BGP-Routing-Project-RIP-OSPF-EIGRP-Integration"
+     alt="Campus Network - FortiGate.png"
      width="100%"/>
 
 The design follows a three-tier campus model:
