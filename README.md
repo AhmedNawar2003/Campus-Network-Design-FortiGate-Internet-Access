@@ -15,7 +15,7 @@ The topology contains:
 
 ## 2. Network Topology
 
-<img src="BGP Assingmrnt.png"
+<img src="Campus Network - FortiGate.png"
      alt="Campus Network - FortiGate.png"
      width="100%"/>
 
