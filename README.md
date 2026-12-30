@@ -1,94 +1,181 @@
-# Campus Network Design & FortiGate Internet Access
+
+# Campus Network Design & FortiGate Security Implementation
 
 ## 1. Project Overview
 
-This project is a small campus network designed in a lab environment. It demonstrates a hierarchical network architecture with **Core, Distribution, and Access layers**, VLAN-based segmentation, Layer 3 routing, gateway redundancy, spanning-tree protection, and Internet access through a FortiGate firewall.
+This project is a Campus Network designed and implemented in a lab environment using GNS3, Cisco devices, and FortiGate Firewall.
 
-The topology contains:
+It demonstrates a hierarchical network architecture with **Core, Distribution, and Access layers**, VLAN-based segmentation, Layer 3 routing, gateway redundancy, spanning-tree protection, and firewall security policies.
+
+The project includes:
+
 - One Core switch/router.
 - Two Distribution switches (DS1 and DS2).
 - Four Access switches (AS1–AS4).
-- Eight PCs distributed across two VLANs.
-- A FortiGate firewall connected to the Core over the `50.0.0.0/24` transit network.
+- Six VPCS end devices.
+- One Windows 10 Virtual Machine.
+- One Red Hat Enterprise Linux Virtual Machine.
+- One FortiGate Firewall.
+
+The main objective is to build a scalable and redundant campus network while implementing security policies to control access to specific external destinations.
 
 ## 2. Network Topology
 
 <img src="Campus Network - FortiGate.png"
-     alt="Campus Network - FortiGate.png"
+     alt="Campus Network Topology"
      width="100%"/>
 
-The design follows a three-tier campus model:
+The network follows a three-tier hierarchical architecture:
 
-| Layer | Devices | Main responsibility |
+| Layer | Devices | Main Responsibility |
 |---|---|---|
-| Core | Core switch/router | Interconnects the distribution layer and forwards traffic toward the firewall |
-| Distribution | DS1, DS2 | VLAN gateways, inter-VLAN routing, HSRP, and spanning-tree control |
-| Access | AS1–AS4 | Connects end devices and assigns them to the required VLAN |
+| Core | Core Switch/Router | Centralized connectivity and routing toward the firewall |
+| Distribution | DS1, DS2 | VLAN gateways, Inter-VLAN Routing, HSRP, and STP |
+| Access | AS1–AS4 | End-device connectivity and VLAN assignment |
+| Security | FortiGate | Firewall policies, traffic filtering, and Internet access |
 
-The Access switches are dual-homed to the Distribution layer to provide redundant paths.
+The Access switches are connected to both Distribution switches to provide redundant network paths.
 
 ## 3. VLAN Segmentation and End Devices
 
-Two user VLANs are used in the topology:
+The campus network uses two VLANs to separate endpoint traffic.
 
-| VLAN | Subnet | Connected PCs |
+| VLAN | Network | Connected Devices |
 |---|---|---|
-| VLAN 10 | `192.168.10.0/24` | PC1, PC3, PC5, PC7 |
-| VLAN 20 | `192.168.20.0/24` | PC2, PC4, PC6, PC8 |
+| VLAN 10 | 192.168.10.0/24 | PC1, PC3, PC5, Windows 10 VM |
+| VLAN 20 | 192.168.20.0/24 | PC2, PC4, PC6, Red Hat Linux VM |
 
-PC-facing ports are configured as access ports in the appropriate VLAN. Uplinks between Access and Distribution switches, and the inter-switch links used for the distribution interconnection, are intended to carry the required VLANs using 802.1Q trunks.
+### End Devices
+
+- **VLAN 10:** PC1, PC3, PC5, and Windows 10 VM.
+- **VLAN 20:** PC2, PC4, PC6, and Red Hat Enterprise Linux VM.
+
+The Windows 10 and Red Hat Linux virtual machines replace the original PC7 and PC8 respectively.
+
+PC-facing interfaces are configured as Access Ports, while switch-to-switch connections use 802.1Q Trunking.
 
 ## 4. IP Addressing Plan
 
-| Link / Interface | Addressing |
+| Link / Interface | IP Address |
 |---|---|
-| Core ↔ DS1 | `192.168.1.0/24` — Core: `192.168.1.2`, DS1: `192.168.1.1` |
-| Core ↔ DS2 | `192.168.2.0/24` — Core: `192.168.2.2`, DS2: `192.168.2.1` (as shown in the topology) |
-| Core ↔ FortiGate | `50.0.0.0/24` — Core: `50.0.0.1`, FortiGate: `50.0.0.2` |
-| VLAN 10 SVI | DS1: `192.168.10.100`; HSRP virtual gateway: `192.168.10.150` |
-| VLAN 20 SVI | DS1: `192.168.20.100`; HSRP virtual gateway: `192.168.20.150` |
-| Access switch management | Example shown: AS1 `192.168.10.110/24` |
+| Core ↔ DS1 | 192.168.1.0/24 |
+| Core ↔ DS1 (Core) | 192.168.1.2 |
+| Core ↔ DS1 (DS1) | 192.168.1.1 |
+| Core ↔ DS2 | 192.168.2.0/24 |
+| Core ↔ DS2 (Core) | 192.168.2.2 |
+| Core ↔ DS2 (DS2) | 192.168.2.1 |
+| Core ↔ FortiGate | 50.0.0.0/24 |
+| Core (Ethernet2/0) | 50.0.0.1 |
+| FortiGate | 50.0.0.2 |
+| VLAN 10 SVI (DS1) | 192.168.10.100 |
+| VLAN 10 HSRP Gateway | 192.168.10.150 |
+| VLAN 20 SVI (DS1) | 192.168.20.100 |
+| VLAN 20 HSRP Gateway | 192.168.20.150 |
+| Access Switch Management | 192.168.10.110 (example) |
 
-The gateway configured on clients should be the relevant HSRP virtual IP:
-- VLAN 10: `192.168.10.150`
-- VLAN 20: `192.168.20.150`
+### Default Gateways
+
+- VLAN 10: 192.168.10.150
+- VLAN 20: 192.168.20.150
+
+These addresses are the HSRP virtual gateways configured for the respective VLANs.
 
 ## 5. Technologies and Features
 
-### VLANs and Trunking
-- VLAN 10 and VLAN 20 separate the endpoint groups.
-- Access ports place PCs into their assigned VLAN.
-- 802.1Q trunk links carry VLAN traffic between switches.
+### 5.1 VLANs and Trunking
 
-### Inter-VLAN Routing and HSRP
-- Distribution Layer 3 switch virtual interfaces provide the VLAN gateways.
-- HSRP provides a virtual default gateway for each VLAN.
-- DS1 is configured with HSRP priority `105` for group 10 and `preempt`; group 20 is also configured with a virtual gateway.
-- The second Distribution switch is intended to provide gateway redundancy.
+- Created VLAN 10 and VLAN 20.
+- Separated endpoint traffic into different broadcast domains.
+- Configured Access Ports for end devices.
+- Configured 802.1Q Trunk Ports between switches.
 
-### Spanning Tree
-- Rapid-PVST is enabled.
-- VLAN-specific spanning-tree priorities and costs are configured to influence the preferred Layer 2 paths and help prevent loops.
+### 5.2 Inter-VLAN Routing and HSRP
 
-### Routing
-- RIPv2 is configured between the Core and Distribution layer.
-- The Core has a default route pointing to `50.0.0.2`, the FortiGate transit address.
+- Configured Layer 3 Switch Virtual Interfaces (SVIs).
+- Implemented HSRP to provide gateway redundancy.
+- Configured virtual IP addresses for both VLANs.
+- Used HSRP priority and preemption to control the active gateway.
 
-### DHCP
-- A DHCP pool named `VLAN10` is shown on the Distribution configuration.
-- It provides addresses from `192.168.10.0/24`, with default gateway `192.168.10.150` and DNS server `8.8.8.8`.
+### 5.3 Spanning Tree Protocol
 
-### FortiGate Firewall and Internet Access
-- The FortiGate is connected to the Core through the `50.0.0.0/24` transit network.
-- The Core's default route points to the FortiGate (`50.0.0.2`).
-- FortiGate is configured to permit the campus clients' outbound Internet traffic, including connectivity testing to `8.8.8.8`.
+- Enabled Rapid-PVST.
+- Configured VLAN-specific spanning-tree priorities.
+- Adjusted spanning-tree path costs.
+- Provided loop prevention and redundant Layer 2 paths.
+
+### 5.4 EtherChannel
+
+- Configured EtherChannel between Distribution switches.
+- Used LACP (Link Aggregation Control Protocol).
+- Combined multiple physical links into a logical Port-Channel.
+
+### 5.5 Dynamic Routing
+
+- Configured RIPv2 between the Core and Distribution layers.
+- Enabled routing updates between connected networks.
+- Configured a default route on the Core pointing toward FortiGate.
+
+### 5.6 DHCP
+
+Configured a DHCP pool on the Distribution layer.
+
+Example configuration:
+
+```cisco
+ip dhcp excluded-address 192.168.10.0 192.168.10.20
+
+ip dhcp pool VLAN10
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.150
+ domain-name NAWAR.com
+ dns-server 8.8.8.8
+```
+
+This configuration provides dynamic IP addressing for VLAN 10 clients.
+
+### 5.7 Virtual Machines Integration
+
+Integrated two virtual machines into the campus network:
+
+**Windows 10 Virtual Machine**
+- Replaced PC7.
+- Connected through VMnet4.
+- Assigned to VLAN 10.
+
+**Red Hat Enterprise Linux Virtual Machine**
+- Replaced PC8.
+- Connected through VMnet11.
+- Assigned to VLAN 20.
+
+These virtual machines extend the lab environment beyond VPCS and allow testing with real operating systems.
+
+### 5.8 FortiGate Firewall and Security Policies
+
+Integrated FortiGate Firewall with the Core layer through the 50.0.0.0/24 transit network.
+
+The Core uses FortiGate as its next-hop gateway for external traffic.
+
+Configured FortiGate firewall policies to control outbound traffic and restrict specific devices from accessing the external destination 8.8.8.8.
+
+**Security Requirements:**
+
+| Source Device | Destination | Action |
+|---|---|---|
+| Windows 10 VM | 8.8.8.8 | DENY |
+| Red Hat Linux VM | 8.8.8.8 | DENY |
+| Other authorized clients | Internet | ALLOW (subject to firewall policies) |
+
+The blocking policies are intended to prevent the selected virtual machines from reaching 8.8.8.8 while allowing other authorized traffic according to the configured firewall rules.
 
 ## 6. Configuration Highlights
 
-### Access Switch — example access-port configuration
+### 6.1 Access Switch Configuration
+
+Example access-port configuration:
 
 ```cisco
 spanning-tree mode rapid-pvst
+spanning-tree extend system-id
 
 interface Ethernet0/0
  switchport mode access
@@ -99,15 +186,16 @@ interface Ethernet0/1
  switchport access vlan 20
 ```
 
-Repeat the endpoint VLAN assignment on the other Access switches according to the topology. Configure switch-to-switch uplinks as trunks and allow the VLANs required by the design.
+The same VLAN assignment approach is applied across AS1, AS2, AS3, and AS4 according to the topology.
 
-### Distribution Switch — example
+### 6.2 Distribution Switch Configuration
+
+Example configuration:
 
 ```cisco
-vlan 10
-vlan 20
-
 spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+
 spanning-tree vlan 10 priority 24576
 spanning-tree vlan 20 priority 28672
 
@@ -127,30 +215,58 @@ router rip
  no auto-summary
 ```
 
-The supplied configuration also includes a DHCP pool for VLAN 10 and an EtherChannel using LACP (`channel-group 1 mode active`) on the two member interfaces.
+Additional configurations include:
 
-### Core — key routing and transit configuration
+- 802.1Q Trunking.
+- EtherChannel with LACP.
+- DHCP for VLAN 10.
+- HSRP for gateway redundancy.
+- Rapid-PVST tuning.
+
+### 6.3 Core Switch Configuration
+
+Core-to-Distribution connectivity:
+
+```cisco
+interface FastEthernet0/0
+ ip address 192.168.1.2 255.255.255.0
+
+interface FastEthernet0/1
+ ip address 192.168.2.2 255.255.255.0
+```
+
+Core-to-FortiGate connectivity:
 
 ```cisco
 interface Ethernet2/0
  ip address 50.0.0.1 255.255.255.0
+```
 
+RIPv2 Configuration:
+
+```cisco
 router rip
  version 2
  network 192.168.1.0
  network 192.168.2.0
+ default-information originate
  no auto-summary
+```
 
+Default Route:
+
+```cisco
 ip route 0.0.0.0 0.0.0.0 50.0.0.2
 ```
 
-The supplied Core configuration also contains a NAT ACL for the two campus subnets. Review the NAT note below before using that portion in the final working design.
+The Core forwards external traffic toward the FortiGate firewall.
 
-## 7. Verification Checklist
+## 7. Verification and Testing
 
-Use these checks to validate the lab:
+The following commands can be used to verify the network configuration.
 
-**Switching**
+### 7.1 Switching Verification
+
 ```cisco
 show vlan brief
 show interfaces trunk
@@ -159,58 +275,129 @@ show spanning-tree vlan 10
 show spanning-tree vlan 20
 ```
 
-**Gateway redundancy and routing**
+### 7.2 HSRP and Routing Verification
+
 ```cisco
 show standby brief
 show ip route
 show ip protocols
 ```
 
-**DHCP and client connectivity**
+### 7.3 DHCP Verification
+
 ```cisco
 show ip dhcp binding
 show ip dhcp pool
 ```
-- Confirm each PC receives an address from its own VLAN subnet.
-- Ping the VLAN's HSRP virtual gateway.
+
+### 7.4 Connectivity Testing
+
+Perform the following tests:
+
+- Verify that all devices receive IP addresses from their assigned VLANs.
+- Ping the HSRP virtual gateway.
 - Test communication between VLANs.
-- Test `8.8.8.8` from a client.
+- Verify connectivity between the Core and Distribution switches.
+- Test Internet connectivity from authorized clients.
+- Verify that Windows 10 and Red Hat Linux cannot access 8.8.8.8.
 
-**FortiGate**
-- Verify the WAN interface has a valid upstream address and default route.
-- Verify the route back to the campus subnets.
-- Verify the firewall policy permits the required outbound traffic and has NAT enabled where appropriate.
-- Check the FortiGate traffic logs while testing from a PC.
+### 7.5 FortiGate Security Verification
 
-## 8. Important Configuration Checks
+- Verify firewall policies and their order.
+- Verify source and destination address objects.
+- Verify that the blocking policies match the intended VM IP addresses.
+- Check firewall traffic logs.
+- Confirm that traffic to 8.8.8.8 is denied for the selected VMs.
+- Confirm that other authorized clients can access the Internet.
 
-The configurations shared with this project contain a few items that should be validated before treating the lab as fully complete:
+## 8. Important Configuration Considerations
 
-1. **DHCP scope for VLAN 20:** Only a VLAN 10 DHCP pool is present in the supplied Distribution configuration. Add a separate pool for `192.168.20.0/24` if VLAN 20 clients are also expected to receive addresses dynamically.
-2. **DHCP ownership and redundancy:** The pool is shown on a Distribution switch. If both Distribution switches are intended to provide DHCP, define a deliberate DHCP redundancy/ownership plan and avoid overlapping address pools.
-3. **HSRP on DS2:** The DS2 configuration was described as similar, but its exact SVI addresses, HSRP priorities, and preemption settings were not supplied. Ensure DS1 and DS2 use different real SVI addresses and the same virtual IP per HSRP group. Set priorities intentionally to select the preferred active switch.
-4. **Core NAT configuration:** The Core configuration applies NAT overload to `Serial1/0`, but that interface has no IP address and is shut neither explicitly nor shown connected in the topology. The shown path to the FortiGate is `Ethernet2/0` (`50.0.0.1/24`). If FortiGate is performing outbound NAT, the Core NAT overload configuration may not be needed. If NAT is intended on the Core, the outside interface and upstream design must be corrected and clearly defined.
-5. **Routing return path:** Confirm the FortiGate has routes back to `192.168.10.0/24` and `192.168.20.0/24` through the Core (`50.0.0.1`), unless the routing design provides those routes another way.
-6. **Trunk and EtherChannel consistency:** Ensure both ends of every trunk and EtherChannel have matching settings, VLAN allowances, and compatible member interfaces. The topology labels should match the actual GNS3 interface connections.
-7. **Access-switch management:** The example management SVI is in VLAN 10. For a production-style design, consider a dedicated management VLAN and restrict management access.
+The following points should be considered when reviewing the complete lab configuration:
+
+1. **DHCP for VLAN 20:**
+   The supplied Distribution configuration includes a DHCP pool for VLAN 10 only. A separate DHCP pool is required if VLAN 20 devices should receive addresses dynamically.
+
+2. **DHCP Redundancy:**
+   Define a clear DHCP ownership and redundancy plan if both Distribution switches are expected to provide DHCP services.
+
+3. **HSRP on DS2:**
+   Configure unique real SVI addresses on DS1 and DS2 while keeping the same HSRP virtual IP per VLAN. Verify priorities and preemption settings.
+
+4. **Core NAT Configuration:**
+   The supplied Core configuration includes NAT overload on Serial1/0, although the shown topology uses Ethernet2/0 to connect to FortiGate. If FortiGate performs outbound NAT, review whether Core NAT is necessary.
+
+5. **FortiGate Return Routing:**
+   Ensure FortiGate has routes to 192.168.10.0/24 and 192.168.20.0/24 through the Core at 50.0.0.1.
+
+6. **Firewall Policy Matching:**
+   Ensure the Windows 10 and Red Hat Linux source IP addresses are correctly identified in the FortiGate address objects. Place the specific DENY policies before any broader ALLOW policy that could otherwise match the traffic.
+
+7. **Trunk and EtherChannel Consistency:**
+   Ensure that both ends of every trunk and EtherChannel use compatible configurations and allow the required VLANs.
+
+8. **Access Switch Management:**
+   Consider using a dedicated management VLAN and restricting administrative access.
 
 ## 9. Project Learning Outcomes
 
-- Built a hierarchical campus topology with Core, Distribution, and Access layers.
-- Segmented users with VLANs and 802.1Q trunks.
-- Practiced Layer 3 gateway configuration and HSRP concepts.
-- Implemented Rapid-PVST tuning and EtherChannel with LACP.
-- Configured dynamic routing with RIPv2.
-- Integrated a FortiGate firewall as the campus Internet gateway.
-- Practiced end-to-end troubleshooting across switching, routing, DHCP, and firewall policy.
+Through this project, I gained practical experience in:
+
+- Designing a hierarchical campus network.
+- Implementing VLAN segmentation and trunking.
+- Configuring Inter-VLAN Routing.
+- Implementing HSRP for high availability.
+- Configuring Rapid-PVST and EtherChannel.
+- Implementing dynamic routing using RIPv2.
+- Configuring DHCP services.
+- Integrating Windows 10 and Red Hat Linux virtual machines.
+- Implementing FortiGate firewall policies.
+- Controlling and filtering network traffic.
+- Troubleshooting connectivity across different network layers.
+
+## 10. Tools and Technologies
+
+| Category | Technologies |
+|---|---|
+| Network Simulation | GNS3 |
+| Switching | Cisco IOS |
+| Network Segmentation | VLANs, 802.1Q |
+| Redundancy | HSRP, Rapid-PVST |
+| Link Aggregation | EtherChannel, LACP |
+| Routing | RIPv2, Static Routing |
+| IP Services | DHCP, DNS |
+| Firewall | FortiGate |
+| Operating Systems | Windows 10, Red Hat Enterprise Linux |
+| Network Security | Firewall Policies, Traffic Filtering |
+
+## 11. Repository Structure
+
+```text
+Campus-Network-Project/
+│
+├── README.md
+│
+├── Topology/
+│   └── Campus Network - FortiGate.png
+│
+├── Configurations/
+│   ├── Access-Switches/
+│   ├── Distribution-Switches/
+│   ├── Core/
+│   └── FortiGate/
+│
+└── Documentation/
+    └── Network-Design.md
+```
+
+## 12. Conclusion
+
+This project demonstrates the implementation of a hierarchical campus network combining switching, routing, high availability, virtualization, and firewall security.
+
+It provided valuable hands-on experience in designing, configuring, and troubleshooting enterprise network infrastructure using Cisco technologies and FortiGate Firewall.
 
 ---
 
-**Note:** This document is based on the topology and configuration excerpts provided. It describes the intended design and calls out configuration gaps that need validation; it does not claim that every feature has been fully verified in a live end-to-end test.
-
----
-
-## 👨‍💻 Author
+## Author
 
 **Ahmed Nawar**
 
@@ -218,3 +405,7 @@ Networking | NOC | Network Automation
 
 - **GitHub:** [AhmedNawar2003](https://github.com/AhmedNawar2003)
 - **LinkedIn:** [Ahmed Nawar](https://www.linkedin.com/in/ahmed-nawar-246513243)
+
+---
+
+*This documentation describes the project topology and the configuration details provided. Features and connectivity should be validated in the lab before being considered fully operational.*
