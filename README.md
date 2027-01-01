@@ -21,7 +21,7 @@ The main objective is to build a scalable and redundant campus network while imp
 
 ## 2. Network Topology
 
-<img src="Campus Network - FortiGate.png"
+<img src="Campus-Network - FortiGate.png"
      alt="Campus Network Topology"
      width="100%"/>
 
